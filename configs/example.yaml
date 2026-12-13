@@ -1,0 +1,41 @@
+# NewBalance example configuration (MVP schema).
+# Loaded once at startup; no hot reload in MVP.
+
+listener:
+  # Address the load balancer binds to.
+  host: "0.0.0.0"
+  port: 8080
+  # Timeouts use Go duration strings (e.g. 5s, 30s, 1m).
+  read_timeout: 30s
+  write_timeout: 30s
+  idle_timeout: 60s
+
+# Each backend: id, base url (scheme + host + port, no trailing path), optional weight.
+backends:
+  - id: backend-a
+    url: http://127.0.0.1:9001
+    weight: 1   # Reserved for post-MVP weighted round-robin; ignored in MVP RR
+  - id: backend-b
+    url: http://127.0.0.1:9002
+    weight: 1
+  - id: backend-c
+    url: http://127.0.0.1:9003
+    weight: 1
+
+balancer:
+  # MVP supports only round_robin.
+  algorithm: round_robin
+
+health_check:
+  enabled: true
+  # HTTP GET path appended to each backend base URL.
+  path: /health
+  interval: 5s
+  timeout: 2s
+  # Consecutive successes/failures before flipping state.
+  healthy_threshold: 2
+  unhealthy_threshold: 2
+
+logging:
+  level: info   # debug | info | warn | error (interpretation in Week 2)
+  format: text  # text | json

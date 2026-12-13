@@ -1,0 +1,32 @@
+# Week 2: mock HTTP backends for local demo and integration tests.
+# MVP scaffold — replace placeholder images/commands when you add deploy/backends.
+
+services:
+  backend-a:
+    image: hashicorp/http-echo:1.0.0
+    command: ["-text=backend-a", "-listen=:8080"]
+    ports:
+      - "9001:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+
+  backend-b:
+    image: hashicorp/http-echo:1.0.0
+    command: ["-text=backend-b", "-listen=:8080"]
+    ports:
+      - "9002:8080"
+
+  backend-c:
+    image: hashicorp/http-echo:1.0.0
+    command: ["-text=backend-c", "-listen=:8080"]
+    ports:
+      - "9003:8080"
+
+# Notes for D9:
+# - http-echo serves any path; use path /health in LB config or swap to custom Go backends in deploy/backends.
+# - Point configs/example.yaml backends at 127.0.0.1:9001-9003.
+# - Run LB on host: make demo-up && make run
